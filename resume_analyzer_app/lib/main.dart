@@ -5,8 +5,19 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'login_screen.dart';
+import 'firebase_options.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-void main() {
+void main() async {
+
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+  options: DefaultFirebaseOptions.currentPlatform,
+);
+
   runApp(MyApp());
 }
 
@@ -19,7 +30,9 @@ class MyApp extends StatelessWidget {
 
       debugShowCheckedModeBanner: false,
 
-      home: ResumeAnalyzerScreen(),
+      home: FirebaseAuth.instance.currentUser == null
+    ? LoginScreen()
+    : ResumeAnalyzerScreen(),
     );
   }
 }
@@ -145,24 +158,51 @@ class _ResumeAnalyzerScreenState
 
     return Scaffold(
 
-      appBar: AppBar(
+     appBar: AppBar(
 
-        title: Text(
+  title: Text(
 
-          "AI Resume Analyzer",
+    "AI Resume Analyzer",
 
-          style: TextStyle(
+    style: TextStyle(
 
-            fontWeight: FontWeight.bold,
+      fontWeight: FontWeight.bold,
 
-            color: Colors.white,
+      color: Colors.white,
+    ),
+  ),
+
+  centerTitle: true,
+
+  backgroundColor: Colors.deepPurple,
+
+  actions: [
+
+    IconButton(
+
+      onPressed: () async {
+
+        await FirebaseAuth.instance.signOut();
+
+        Navigator.pushReplacement(
+
+          context,
+
+          MaterialPageRoute(
+
+            builder: (context) =>
+                LoginScreen(),
           ),
-        ),
+        );
+      },
 
-        centerTitle: true,
-
-        backgroundColor: Colors.deepPurple,
+      icon: Icon(
+        Icons.logout,
+        color: Colors.white,
       ),
+    ),
+  ],
+),
 
       body: Container(
 
