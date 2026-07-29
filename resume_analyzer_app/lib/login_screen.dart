@@ -1,7 +1,10 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'api_service.dart';
+import 'main_navigation.dart';
 import 'package:flutter/material.dart';
 
-import 'main.dart';
+
 
 class LoginScreen extends StatefulWidget {
 
@@ -19,40 +22,45 @@ class _LoginScreenState
   TextEditingController passwordController =
       TextEditingController();
 
-  Future login() async {
 
+
+  Future<void> login() async {
     try {
-
-      await FirebaseAuth.instance
-          .signInWithEmailAndPassword(
-
+      final result = await ApiService.login(
         email: emailController.text.trim(),
-
-        password:
-            passwordController.text.trim(),
+        password: passwordController.text.trim(),
       );
 
-      Navigator.pushReplacement(
+      if (result["success"] == true) {
+        final prefs = await SharedPreferences.getInstance();
 
-        context,
+        await prefs.setInt("user_id", result["user"]["id"]);
+        await prefs.setString("name", result["user"]["name"]);
+        await prefs.setString("email", result["user"]["email"]);
 
-        MaterialPageRoute(
-
-          builder: (context) =>
-              ResumeAnalyzerScreen(),
-        ),
-      );
-
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const MainNavigation(),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result["message"]),
+          ),
+        );
+      }
     } catch (e) {
-
       ScaffoldMessenger.of(context).showSnackBar(
-
         SnackBar(
-          content: Text("Login Failed"),
+          content: Text("Login Failed: $e"),
         ),
       );
     }
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +132,7 @@ class _LoginScreenState
 
                     Text(
 
-                      "Welcome back to CareerLens",
+                      "Welcome back to CareerPilot AI",
 
                       style: TextStyle(
 
@@ -140,6 +148,8 @@ class _LoginScreenState
                 ),
               ),
             ),
+
+
 
             Transform.translate(
 
@@ -214,7 +224,16 @@ class _LoginScreenState
                       ),
                     ),
 
+
+
+
+
+
+
                     SizedBox(height: 30),
+
+
+
 
                     Container(
 
@@ -394,49 +413,59 @@ class SignupScreen extends StatefulWidget {
       _SignupScreenState();
 }
 
+
+
 class _SignupScreenState
     extends State<SignupScreen> {
 
+  TextEditingController nameController =
+  TextEditingController();
+
   TextEditingController emailController =
-      TextEditingController();
+  TextEditingController();
 
   TextEditingController passwordController =
-      TextEditingController();
+  TextEditingController();
 
-  Future signup() async {
 
+
+
+  Future<void> signup() async {
     try {
-
-      await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
-
+      final result = await ApiService.register(
+        name: nameController.text.trim(),
         email: emailController.text.trim(),
-
-        password:
-            passwordController.text.trim(),
+        password: passwordController.text.trim(),
       );
 
-      Navigator.pushReplacement(
+      if (result["success"] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Registration Successful"),
+          ),
+        );
 
-        context,
-
-        MaterialPageRoute(
-
-          builder: (context) =>
-              ResumeAnalyzerScreen(),
-        ),
-      );
-
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result["message"]),
+          ),
+        );
+      }
     } catch (e) {
-
       ScaffoldMessenger.of(context).showSnackBar(
-
         SnackBar(
-          content: Text("Signup Failed"),
+          content: Text("Signup Failed: $e"),
         ),
       );
     }
   }
+
+
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -554,6 +583,30 @@ class _SignupScreenState
 
                   children: [
 
+
+
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: TextField(
+                        controller: nameController,
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          icon: Icon(
+                            Icons.person_outline,
+                            color: Colors.blue,
+                          ),
+                          hintText: "Full Name",
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 30),
+
+
                     Container(
 
                       padding:
@@ -595,6 +648,9 @@ class _SignupScreenState
                         ),
                       ),
                     ),
+
+
+
 
                     SizedBox(height: 30),
 
@@ -758,3 +814,4 @@ class _SignupScreenState
     );
   }
 }
+
